@@ -24,7 +24,7 @@ async function exchangeCheck({
   award,
   // 兑换数量
   exchange_count = 1,
-  // 兑换人
+  // 兑换人（拿到奖品的人）
   target_user
 }) {
   let awardDetail = {}
@@ -966,19 +966,22 @@ router
   // 是否能兑换的验证
   .get('/exchange/check', async (ctx) => {
     const check = Params.query(ctx, {
-      name: '_id',
+      name: 'award',
       validator: [
-        data => data.split(',').every(data => ObjectId.isValid(data))
+        data => ObjectId.isValid(data)
+      ]
+    }, {
+      name: 'target_user',
+      validator: [
+        data => ObjectId.isValid(data)
       ]
     })
     if (check) return
 
-    const [, token] = verifyTokenToData(ctx)
-    const { id } = token
-    const { exchange_count = 1 } = ctx.query
+    const { exchange_count = 1, award, target_user } = ctx.query
 
     const data = await exchangeCheck({
-      target_user: ObjectId(id),
+      target_user: ObjectId(target_user),
       award: ObjectId(award),
       exchange_count
     })
