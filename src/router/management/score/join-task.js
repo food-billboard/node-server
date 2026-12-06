@@ -274,13 +274,7 @@ router
           _id: 1,
           createdAt: 1,
           updateAt: 1,
-          image: {
-            $map: {
-              input: "$image",
-              as: "p",
-              in: "$$p.src"
-            }
-          }
+          image: "$image"
         }
       }
     ])
