@@ -4,6 +4,8 @@ const {
   Params,
   responseDataDeal,
   UserModel,
+  ScoreMemoryModel,
+  ScoreMemberCompleteModel
 } = require('@src/utils')
 const dayjs = require('dayjs')
 const { Types: { ObjectId } } = require('mongoose')
@@ -166,6 +168,127 @@ router
         if (data.nModified === 0) return Promise.reject({ status: 404, errMsg: 'not Found' })
         return {
           data: data._id || _id
+        }
+      })
+      .catch(dealErr(ctx))
+
+    responseDataDeal({
+      ctx,
+      data
+    })
+  })
+  // 我已完成
+  .post('/complete', async (ctx) => {
+    const check = Params.body(ctx, {
+      name: '_id',
+      validator: [
+        data => ObjectId.isValid(data)
+      ]
+    })
+
+    if (check) return
+
+    const [_id] = Params.sanitizers(ctx.request.body, {
+      name: '_id',
+      sanitizers: [
+        data => ObjectId(data)
+      ]
+    })
+
+    const { image = [], description } = ctx.request.body
+
+    const data = await ScoreMemoryModel.findOne({
+      _id,
+      member_complete: {
+        $exists: false
+      }
+    })
+      .select({
+        _id: 1
+      })
+      .exec()
+      .then(notFound)
+      .then(() => {
+        const model = new ScoreMemberCompleteModel({
+          image: image.map(item => ObjectId(item)),
+          description
+        })
+        return model.save()
+      })
+      .then(data => {
+        return ScoreMemoryModel.updateOne({
+          _id,
+          member_complete: {
+            $exists: false
+          }
+        }, {
+          $set: {
+            member_complete: data._id
+          }
+        })
+          .then(updateData => {
+            if (updateData.nModified === 0) return Promise.reject({ status: 404, errMsg: 'not Found' })
+            return {
+              data: data._id
+            }
+          })
+      })
+      .catch(dealErr(ctx))
+
+    responseDataDeal({
+      ctx,
+      data
+    })
+  })
+  // 完成情况信息
+  .get('/complete', async (ctx) => {
+
+    const check = Params.query(ctx, {
+      name: '_id',
+      validator: [
+        data => ObjectId.isValid(data)
+      ]
+    })
+    if (check) return
+
+    const { _id } = ctx.query
+
+    //database
+    const data = await ScoreMemberCompleteModel.aggregate([
+      {
+        $match: {
+          _id: ObjectId(_id)
+        }
+      },
+      {
+        $lookup: {
+          from: 'images',
+          as: 'image',
+          foreignField: "_id",
+          localField: "image"
+        }
+      },
+      {
+        $project: {
+          description: 1,
+          _id: 1,
+          createdAt: 1,
+          updateAt: 1,
+          image: {
+            $map: {
+              input: "$image",
+              as: "p",
+              in: "$$p.src"
+            }
+          }
+        }
+      }
+    ])
+      .then(data => {
+        return {
+          data: {
+            data: data[0] || {},
+          }
         }
       })
       .catch(dealErr(ctx))

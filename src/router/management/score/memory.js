@@ -421,7 +421,8 @@ router
                 target_primary_classify: "$target_classify.classify._id",
                 target_primary_classify_name: "$target_classify.classify.content",
                 start_time: 1,
-                end_time: 1
+                end_time: 1,
+                member_complete: 1
               }
             }
           ])

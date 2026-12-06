@@ -2200,10 +2200,29 @@ const ScoreMemorySchema = new Schema({
   // 结束时间
   end_time: {
     type: String
-  }
+  },
+  // 当事人标记任务完成，需要家长查看确认
+  member_complete: {
+    type: ObjectId,
+    ref: 'score_member_completes'
+  },
 }, {
   ...defaultConfig,
 })
+
+// 当事人标记任务完成记录
+const ScoreMemberCompleteSchema = new Schema({
+  // 完成时上传的记录
+  image: [{
+    type: ObjectId,
+    ref: 'images'
+  }],
+  // 描述
+  description: {
+    type: String 
+  },
+})
+
 
 // 假期
 const HolidaySchema = new Schema({
@@ -2414,6 +2433,7 @@ const TimeoutModel = model('timeout', TimeoutSchema)
 const TimeoutImageModel = model('timeout_image', TimeoutImageSchema)
 const LongTimeTaskModel = model('task', LongTimeTaskSchema)
 const HolidayModel = model('holiday', HolidaySchema)
+const ScoreMemberCompleteModel = model('score_member_complete', ScoreMemberCompleteSchema)
 
 module.exports = {
   ScorePrimaryClassifyModel,
@@ -2462,6 +2482,7 @@ module.exports = {
   TimeoutImageModel,
   LongTimeTaskModel,
   HolidayModel,
+  ScoreMemberCompleteModel,
   HolidaySchema,
   ScorePrimaryClassifySchema,
   UserSchema,
@@ -2507,5 +2528,6 @@ module.exports = {
   ScoreClassifyDesignSchema,
   TimeoutSchema,
   TimeoutImageSchema,
-  LongTimeTaskSchema
+  LongTimeTaskSchema,
+  ScoreMemberCompleteSchema
 }

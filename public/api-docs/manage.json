@@ -977,6 +977,88 @@
         ]
       }
     },
+    "/api/manage/score/classify/join-task/complete": {
+      "get": {
+        "tags": ["score"],
+        "summary": "参与人员标记任务完成情况",
+        "description": "",
+        "operationId": "manage_get_score_user_complete",
+        "consumes": ["application/json", "application/xml"],
+        "produces": ["application/xml", "application/json"],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "content",
+            "type": "string",
+            "description": "模糊查询(内容，描述)"
+          },
+          {
+            "name": "currPage",
+            "in": "query",
+            "description": "当前页",
+            "type": "integer"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页数量",
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/manage_get_score_user_complete"
+            }
+          }
+        },
+        "security": [
+          {
+            "petstore_auth": ["write:pets", "read:pets"]
+          }
+        ]
+      },
+      "post": {
+        "tags": ["score"],
+        "summary": "参与任务人员标记完成",
+        "description": "",
+        "operationId": "manage_post_score_user_complete",
+        "consumes": ["application/json", "application/xml"],
+        "produces": ["application/xml", "application/json"],
+        "parameters": [
+          {
+            "type": "string",
+            "description": "任务id",
+            "name": "_id",
+            "required": true,
+            "in": "body"
+          },
+          {
+            "type": "string",
+            "description": "description",
+            "name": "_id",
+            "in": "body"
+          },
+          {
+            "type": "array",
+            "description": "图片列表",
+            "name": "image",
+            "in": "body"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        },
+        "security": [
+          {
+            "petstore_auth": ["write:pets", "read:pets"]
+          }
+        ]
+      }
+    },
     "/api/manage/score/memory/award": {
       "post": {
         "tags": ["score"],
@@ -6218,6 +6300,10 @@
                         "type": "string",
                         "description": "积分描述"
                       },
+                      "member_complete": {
+                        "type": "string",
+                        "description": "用户端标记完成的id标识"
+                      },
                       "score_type": {
                         "type": "string",
                         "description": "积分类型",
@@ -6668,6 +6754,51 @@
       },
       "xml": {
         "name": "manage_put_score_user"
+      }
+    },
+    "manage_get_score_user_complete": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "res": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "描述"
+                    },
+                    "image": {
+                      "type": "array",
+                      "description": "图片"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "xml": {
+        "name": "manage_get_score_user_complete"
       }
     },
     "manage_get_score_award_list": {
