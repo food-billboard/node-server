@@ -2147,6 +2147,7 @@ const ExchangeMemorySchema = new Schema({
   check_state: {
     type: String,
     enum: Object.keys(SCORE_CHECK_STATE_TYPE),
+    default: SCORE_CHECK_STATE_TYPE.PENDING
   }
 }, {
   ...defaultConfig,

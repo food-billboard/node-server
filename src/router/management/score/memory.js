@@ -655,6 +655,8 @@ router
           match.check_state = SCORE_CHECK_STATE_TYPE.AGREE
         }else if(checked === false) {
           match.check_state = SCORE_CHECK_STATE_TYPE.DISAGREE
+        }else {
+          match.check_state = SCORE_CHECK_STATE_TYPE.PENDING
         }
         if (start_date) {
           match = {
@@ -935,7 +937,8 @@ router
             exchange_target: target_user,
             exchange_user: id,
             award,
-            exchange_score: _exchange_score
+            exchange_score: _exchange_score,
+            check_state: SCORE_CHECK_STATE_TYPE.PENDING
           })
           return model.save()
         }))
